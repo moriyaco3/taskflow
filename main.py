@@ -115,3 +115,12 @@ def delete_task(task_id: int):
         )
 
     return {"message": "Task deleted successfully"}
+
+@app.get("/ready")
+def readiness():
+    try:
+        with get_db_connection() as conn:
+            conn.execute("SELECT 1;")
+        return {"status": "ready"}
+    except psycopg.Error:
+        raise HTTPException(status_code=503, detail="Database unavailable")
