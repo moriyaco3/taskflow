@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: taskflow
+      POSTGRES_PASSWORD: ci_test_password
+      POSTGRES_DB: taskflow
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "taskflow", "-d", "taskflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  api:
+    image: taskflow-api:ci
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: taskflow
+      DB_USER: taskflow
+      DB_PASSWORD: ci_test_password
+    depends_on:
+      db:
+        condition: service_healthy
