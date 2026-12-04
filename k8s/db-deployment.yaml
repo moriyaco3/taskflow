@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskflow-db
+  namespace: taskflow
+
+spec:
+  replicas: 1
+  
+  strategy:
+    type: Recreate
+  
+  selector:
+    matchLabels:
+      app: taskflow-db
+  
+  template:
+    metadata:
+      labels:
+        app: taskflow-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-api-config
+                  key: DB_NAME
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: taskflow-api-config
+                  key: DB_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: taskflow-api-secret
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+          
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -h
+                - "127.0.0.1"
+                - -U
+                - taskflow
+                - -d
+                - taskflow
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          
+          livenessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -h
+                - "127.0.0.1"
+                - -U
+                - taskflow
+                - -d
+                - taskflow
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          
+          startupProbe:
+            exec:
+              command:
+                - pg_isready
+                - -h
+                - "127.0.0.1"
+                - -U
+                - taskflow
+                - -d
+                - taskflow
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 12
+            
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: taskflow-db-pvc        
