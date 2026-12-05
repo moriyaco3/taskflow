@@ -18,3 +18,11 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t taskflow-api:ci .
+
+      - name: Start test environment
+        run: docker compose -f compose.ci.yaml up -d
+
+      - name: Wait for API readiness
+        run: |
+          curl --fail --retry 15 --retry-connrefused \
+            --retry-delay 2 http://localhost:8000/ready
