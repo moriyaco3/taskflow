@@ -24,5 +24,10 @@ jobs:
 
       - name: Wait for API readiness
         run: |
-          curl --fail --retry 15 --retry-connrefused \
-            --retry-delay 2 http://localhost:8000/ready
+          curl --fail --retry 15 --retry-all-errors \
+            --retry-delay 2 --max-time 5 \
+            http://localhost:8000/ready
+            
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose -f compose.ci.yaml logs
