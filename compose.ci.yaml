@@ -25,3 +25,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  tests:
+    image: taskflow-tests:ci
+    environment:
+      BASE_URL: http://api:8000
+    profiles:
+      - testing

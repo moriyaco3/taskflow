@@ -19,6 +19,9 @@ jobs:
       - name: Build Docker image
         run: docker build -t taskflow-api:ci .
 
+      - name: Build tests image
+        run: docker build -f Dockerfile.test -t taskflow-tests:ci .
+
       - name: Start test environment
         run: docker compose -f compose.ci.yaml up -d
 
@@ -27,7 +30,10 @@ jobs:
           curl --fail --retry 15 --retry-all-errors \
             --retry-delay 2 --max-time 5 \
             http://localhost:8000/ready
-            
+      
+      - name: Run integration tests
+        run: docker compose -f compose.ci.yaml run --rm tests
+
       - name: Show logs on failure
         if: failure()
         run: docker compose -f compose.ci.yaml logs
