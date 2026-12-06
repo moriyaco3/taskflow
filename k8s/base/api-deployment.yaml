@@ -57,10 +57,6 @@ spec:
             httpGet:
               path: /
               port: 8000
-          startupProbe:
-            httpGet:
-              path: /
-              port: 8000
             periodSeconds: 5
             failureThreshold: 12
             timeoutSeconds: 2
