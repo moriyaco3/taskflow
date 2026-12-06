@@ -37,3 +37,7 @@ jobs:
       - name: Show logs on failure
         if: failure()
         run: docker compose -f compose.ci.yaml logs
+
+      - name: Cleanup test environment
+        if: always()
+        run: docker compose -f compose.ci.yaml down -v
