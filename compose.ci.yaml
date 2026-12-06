@@ -10,8 +10,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-    volumes:
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  volumes:
+    - ./k8s/base/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
   api:
     image: taskflow-api:ci
     ports:

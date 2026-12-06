@@ -9,3 +9,8 @@ resources:
   - db-deployment.yaml
   - db-pvc.yaml
   - db-service.yaml
+
+configMapGenerator:
+  - name: taskflow-db-init
+    files:
+      - init.sql
