@@ -51,9 +51,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Tag and push image
+      - name: Tag and push app image
         if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           IMAGE=ghcr.io/${{ github.repository }}:${{ github.sha }}
           docker tag taskflow-api:ci "$IMAGE"
+          docker push "$IMAGE"
+
+      - name: Tag and push tests image
+        if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          IMAGE=ghcr.io/${{ github.repository }}-tests:${{ github.sha }}
+          docker tag taskflow-tests:ci "$IMAGE"
           docker push "$IMAGE"
