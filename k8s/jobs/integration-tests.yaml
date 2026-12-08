@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: taskflow-integration-tests
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      containers:
+        - name: tests
+          image: taskflow-tests:placeholder
+          env:
+            - name: BASE_URL
+              value: "http://taskflow-api:80"
+      restartPolicy: Never
