@@ -64,3 +64,19 @@ jobs:
           IMAGE=ghcr.io/${{ github.repository }}-tests:${{ github.sha }}
           docker tag taskflow-tests:ci "$IMAGE"
           docker push "$IMAGE"
+
+  # isolate cd credentials from build and test steps
+  trigger-cd:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    environment: cd-trigger
+    steps:
+        - name: Trigger deployment workflow
+          env:
+            GH_TOKEN: ${{ secrets.CD_TRIGGER_TOKEN }}
+          run: |
+            gh workflow run deploy.yaml \
+              --repo moriyaco3/taskflow-deploy \
+              --ref main \
+              -f image_tag="${{ github.sha }}"
