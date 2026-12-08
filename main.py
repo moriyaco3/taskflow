@@ -23,7 +23,7 @@ def get_db_connection():
 
 @app.get("/")
 def home():
-    return {"message": "Welcome to TaskFlow!"}
+    return {"message": "Welcome to TaskFlow App!"}
 
 
 @app.get("/tasks")
